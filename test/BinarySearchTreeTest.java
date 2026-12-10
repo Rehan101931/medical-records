@@ -13,7 +13,6 @@ class BinarySearchTreeTest {
         tree.add(pat);
         assertSame(pat, tree.find(id));
     }
-
     @Test
     void find() {
         BinarySearchTree tree = new BinarySearchTree();
@@ -46,5 +45,40 @@ class BinarySearchTreeTest {
         tree.add(p2);
         tree.add(p3);
         tree.printTree();
+    }
+    @Test
+    void testPeek() {
+        BinarySearchTree tree = new BinarySearchTree();
+        Patient pat = new Patient(new PatientID(new Name("Killer", "Queen"), new Date(1000)));
+        tree.add(pat);
+        BinarySearchTree.Iterator iter = tree.new Iterator();
+        assertSame(pat, iter.peek());
+        assertSame(pat, iter.peek());
+        assertSame(pat, iter.next());
+        assertNull(iter.peek());
+        assertNull(iter.next());
+    }
+    @Test
+    void testEmptyTreeIterator() {
+        BinarySearchTree tree = new BinarySearchTree();
+        BinarySearchTree.Iterator iter = tree.new Iterator();
+        assertNull(iter.peek());
+        assertNull(iter.next());
+    }
+    @Test
+    void testMultipleIterators() {
+        BinarySearchTree tree = new BinarySearchTree();
+        Patient p1 = new Patient(new PatientID(new Name("King", "Kong"), new Date(1000)));
+        Patient p2 = new Patient(new PatientID(new Name("Ash", "Ketchum"), new Date(2000)));
+        tree.add(p1);
+        tree.add(p2);
+        BinarySearchTree.Iterator iter1 = tree.new Iterator();
+        BinarySearchTree.Iterator iter2 = tree.new Iterator();
+        assertSame(p2, iter1.next());
+        assertSame(p1, iter1.next());
+        assertSame(p2, iter2.next());
+        assertSame(p1, iter2.next());
+        assertNull(iter1.next());
+        assertNull(iter2.next());
     }
 }

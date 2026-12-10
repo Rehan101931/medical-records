@@ -118,9 +118,7 @@ public class Patient {
             return null;
         }
         Date date = new Date(year - 1900, month - 1, day);
-        if (date.getMonth() != month - 1 ||
-                date.getDate() != day ||
-                date.getYear() != year - 1900) {
+        if (date.getMonth() != month - 1 || date.getDate() != day || date.getYear() != year - 1900) {
             return null;
         }
         return date;
