@@ -1,5 +1,6 @@
 import java.util.Scanner;
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 public class Patient {
     private PatientID identity = null;
@@ -34,6 +35,54 @@ public class Patient {
 
         date += day + "-" + year;
         return identity.getName().FullName() + ", " + date + ", " + identity.getUUID();
+    }
+    private static int difference_in_days(Date date1, Date date2) {
+        long difference = Math.abs(date2.getTime() - date1.getTime());
+        return (int) TimeUnit.DAYS.convert(difference, TimeUnit.MILLISECONDS);
+    }
+    public PrescriptionList getContraindications(HashTable table) {
+        PrescriptionList result = new PrescriptionList();
+        Date today = new Date();
+        prescriptions.inIt();
+        Prescription pr = prescriptions.next();
+        while (pr != null) {
+            if (difference_in_days(pr.getDateIssued(), today) > 365) {
+                break;
+            }
+            if (!pr.getDateIssued().after(today)) {
+                Contraindications contr = table.find(
+                        pr.getMedicineName().toLowerCase());
+                if (contr != null) {
+                    PrescriptionList list = contr.getContraindications();
+                    list.inIt();
+                    Prescription medicine = list.next();
+                    while (medicine != null) {
+                        if (!containsMedicine(result,
+                                medicine.getMedicineName())) {
+                            result.add(medicine);
+                        }
+                        medicine = list.next();
+                    }
+                }
+            }
+            pr = prescriptions.next();
+        }
+        return result;
+    }
+    public boolean isContraindicated(Prescription pr, HashTable table) {
+        PrescriptionList list = getContraindications(table);
+        return containsMedicine(list, pr.getMedicineName());
+    }
+    private boolean containsMedicine(PrescriptionList list, String medicineName) {
+        list.inIt();
+        Prescription pr = list.next();
+        while (pr != null) {
+            if (pr.getMedicineName().equalsIgnoreCase(medicineName)) {
+                return true;
+            }
+            pr = list.next();
+        }
+        return false;
     }
     public static Patient makePatient(String line) {
         if (line == null) {

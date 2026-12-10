@@ -2,6 +2,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
+import java.util.concurrent.TimeUnit;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class PatientTest {
@@ -64,5 +66,102 @@ class PatientTest {
         p2.getPrescriptionList().inIt();
         assertSame(pr, p1.getPrescriptionList().next());
         assertNull(p2.getPrescriptionList().next());
+    }
+    @Test
+    void testGetContraindications() {
+        HashTable table = new HashTable(2003);
+        ContraindicationsReader reader = new ContraindicationsReader(table);
+        reader.processLine("alphapril,oxytine");
+        reader.processLine("alphapril,oxydril");
+        Patient pat = new Patient(new PatientID(new Name("Mica", "Moosers"), new Date(1000)));
+        Prescription pr = new Prescription("alphapril", new Date(), "100", "Jones");
+        pat.getPrescriptionList().add(pr);
+        PrescriptionList result = pat.getContraindications(table);
+        result.inIt();
+        assertEquals("oxytine", result.next().getMedicineName());
+        assertEquals("oxydril", result.next().getMedicineName());
+        assertNull(result.next());
+    }
+    @Test
+    void testIsContraindicated() {
+        HashTable table = new HashTable(2003);
+        ContraindicationsReader reader = new ContraindicationsReader(table);
+        reader.processLine("alphapril,oxytine");
+        Patient pat = new Patient(new PatientID(new Name("Michael", "Myers"), new Date(1000)));
+        Prescription p1 = new Prescription("alphapril", new Date(), "100", "Jones");
+        Prescription p2 = new Prescription("oxytine", new Date(), "50", "Jones");
+        pat.getPrescriptionList().add(p1);
+        assertTrue(pat.isContraindicated(p2, table));
+    }
+    @Test
+    void testNoPrescriptions() {
+        HashTable table = new HashTable(2003);
+        Patient pat = new Patient(new PatientID(new Name("Mickey", "Mouse"), new Date(1000)));
+        PrescriptionList result = pat.getContraindications(table);
+        result.inIt();
+        assertNull(result.next());
+    }
+    @Test
+    void testNotContraindicated() {
+        HashTable table = new HashTable(2003);
+        ContraindicationsReader reader = new ContraindicationsReader(table);
+        reader.processLine("alphapril,oxytine");
+        Patient pat = new Patient(new PatientID(new Name("Michael", "Myers"), new Date(1000)));
+        Prescription p1 = new Prescription("alphapril", new Date(), "100", "Jones");
+        Prescription p2 = new Prescription("unknownmedicine", new Date(), "50", "Jones");
+        pat.getPrescriptionList().add(p1);
+        assertFalse(pat.isContraindicated(p2, table));
+    }
+    @Test
+    void testExpiredPrescription() {
+        HashTable table = new HashTable(2003);
+        ContraindicationsReader reader = new ContraindicationsReader(table);
+        reader.processLine("alphapril,oxytine");
+        Patient pat = new Patient(new PatientID(new Name("Mic", "Mye"), new Date(1000)));
+        Date oldDate = new Date(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(400));
+        Prescription p1 = new Prescription("alphapril", oldDate, "100", "Jones");
+        Prescription p2 = new Prescription("oxytine", new Date(), "50", "Jones");
+        pat.getPrescriptionList().add(p1);
+        assertFalse(pat.isContraindicated(p2, table));
+    }
+    @Test
+    void testValidPrescription() {
+        HashTable table = new HashTable(2003);
+        ContraindicationsReader reader = new ContraindicationsReader(table);
+        reader.processLine("alphapril,oxytine");
+        Patient pat = new Patient(new PatientID(new Name("Mic", "Mye"), new Date(1000)));
+        Date recentDate = new Date(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(30));
+        Prescription p1 = new Prescription("alphapril", recentDate, "100", "Jones");
+        Prescription p2 = new Prescription("oxytine", new Date(), "50", "Jones");
+        pat.getPrescriptionList().add(p1);
+        assertTrue(pat.isContraindicated(p2, table));
+    }
+    @Test
+    void testDuplicateContraindications() {
+        HashTable table = new HashTable(2003);
+        ContraindicationsReader reader = new ContraindicationsReader(table);
+        reader.processLine("alphapril,oxytine");
+        reader.processLine("gammastat,oxytine");
+        Patient pat = new Patient(new PatientID(new Name("Michael", "Myers"), new Date(1000)));
+        Prescription p1 = new Prescription("alphapril", new Date(), "100", "Jones");
+        Prescription p2 = new Prescription("gammastat", new Date(), "50", "Jones");
+        pat.getPrescriptionList().add(p1);
+        pat.getPrescriptionList().add(p2);
+        PrescriptionList result = pat.getContraindications(table);
+        result.inIt();
+        assertEquals("oxytine", result.next().getMedicineName());
+        assertNull(result.next());
+    }
+    @Test
+    void testContraindicationsFromCSV() {
+        HashTable table = new HashTable(2003);
+        assertTrue(table.importContraindications("Contraindications.csv"));
+        Patient pat = new Patient(new PatientID(new Name("Mic", "Mye"), new Date(1000)));
+        Prescription p1 = new Prescription("alphapril", new Date(), "100", "Jones");
+        Prescription p2 = new Prescription("oxytine", new Date(), "50", "Jones");
+        Prescription p3 = new Prescription("floxastat", new Date(), "50", "Jones");
+        pat.getPrescriptionList().add(p1);
+        assertTrue(pat.isContraindicated(p2, table));
+        assertTrue(pat.isContraindicated(p3, table));
     }
 }
