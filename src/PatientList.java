@@ -15,12 +15,14 @@ public class PatientList {
         PatientArray = new Patient[MAX_PATIENTS];
     }
 
-    public boolean add( Patient pat ) {
-        return add_ordered( pat );
+    public boolean add(Patient pat) {
+        return add_ordered(pat);
     }
-    public Patient find( PatientID id ) {
-        return binary_search( id );
+
+    public Patient find(PatientID id) {
+        return binary_search(id);
     }
+
     public PatientList merge(PatientList list1, PatientList list2) {
         PatientList.Iterator iter1 = list1.new Iterator();
         PatientList.Iterator iter2 = list2.new Iterator();
@@ -31,8 +33,7 @@ public class PatientList {
         while (iter1.peek() != null && iter2.peek() != null) {
             if (iter1.peek().getIdentity().isLessThan(iter2.peek().getIdentity())) {
                 merged.add_unsorted(iter1.NextIndex());
-            }
-            else {
+            } else {
                 merged.add_unsorted(iter2.NextIndex());
             }
         }
@@ -44,7 +45,8 @@ public class PatientList {
         }
         return merged;
     }
-     boolean add_unsorted(Patient pat) {
+
+    boolean add_unsorted(Patient pat) {
         if (pat == null || nextAvailableIndex >= MAX_PATIENTS) {
             return false;
         }
@@ -54,6 +56,7 @@ public class PatientList {
 
         return true;
     }
+
     public PatientList mergeSort(PatientList list) {
         if (list.nextAvailableIndex <= 1) {
             return list;
@@ -77,7 +80,8 @@ public class PatientList {
 
         return merge(left, right);
     }
-    private boolean add_ordered(Patient pat ) {
+
+    private boolean add_ordered(Patient pat) {
         if (nextAvailableIndex >= MAX_PATIENTS) {
             return false;
         }
@@ -91,7 +95,8 @@ public class PatientList {
         nextAvailableIndex++;
         return true;
     }
-    private Patient binary_search( PatientID id ) {
+
+    private Patient binary_search(PatientID id) {
         int lower_bound = 0;
         int upper_bound = nextAvailableIndex - 1;
         while (lower_bound <= upper_bound) {
@@ -102,21 +107,22 @@ public class PatientList {
             }
             if (middleID.isLessThan(id)) {
                 lower_bound = mid + 1;
-            }
-            else {
+            } else {
                 upper_bound = mid - 1;
             }
         }
         return null;
     }
+
     public class Iterator {
         private int IterationIndex;
 
         public Iterator() {
-            IterationIndex=0;
+            IterationIndex = 0;
         }
+
         public Patient NextIndex() {
-            if(IterationIndex>=PatientArray.length || PatientArray[IterationIndex] == null){
+            if (IterationIndex >= PatientArray.length || PatientArray[IterationIndex] == null) {
                 return null;
             } else {
                 Patient pat = PatientArray[IterationIndex];
@@ -124,14 +130,16 @@ public class PatientList {
                 return pat;
             }
         }
+
         public Patient peek() {
-            if(IterationIndex<PatientArray.length){
+            if (IterationIndex < PatientArray.length) {
                 return PatientArray[IterationIndex];
             } else {
                 return null;
             }
         }
     }
+
     public boolean saveToFile(String filename) {
         File file = new File(filename);
 
@@ -149,6 +157,7 @@ public class PatientList {
             return false;
         }
     }
+
     public boolean importFromFile(String filename) {
         PatientReader reader = new PatientReader(this);
         boolean result = reader.readFile(filename);
@@ -157,7 +166,8 @@ public class PatientList {
         nextAvailableIndex = sorted.nextAvailableIndex;
         return result;
     }
-    private static Date makeDate(String dob) {
+
+    static Date makeDate(String dob) {
         if (!validDate(dob)) {
             return null;
         }
@@ -198,6 +208,7 @@ public class PatientList {
 
         return date;
     }
+
     private static boolean validDate(String dob) {
         if (dob.length() != 10) {
             return false;
@@ -217,47 +228,9 @@ public class PatientList {
         }
         return hyphens == 2;
     }
-    public boolean importPrescriptions(String filename) {
-        boolean result = true;
-        File file = new File(filename);
-        Scanner scanner = null;
-        try {
-            scanner = new Scanner(file);
-            while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                String[] tokens = line.split(",");
-                if (tokens.length != 6) {
-                    continue;
-                }
-                String[] names = tokens[0].trim().split(" ");
-                if (names.length != 2) {
-                    continue;
-                }
-                String last = names[0];
-                String first = names[1];
-                Date dob = makeDate(tokens[1].trim());
-                if (dob == null) {
-                    continue;
-                }
-                Name name = new Name(first, last);
-                PatientID id = new PatientID(name, dob);
-                Patient pat = find(id);
-                if (pat != null) {
-                    Prescription pr = Prescription.makePrescription(line);
 
-                    if (pr != null) {
-                        pat.getPrescriptionList().add(pr);
-                    }
-                }
-            }
-            if (scanner.ioException() != null) {
-                result = false;
-            }
-            scanner.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-            result = false;
-        }
-        return result;
+    public boolean importPrescriptions(String filename) {
+        PrescriptionReader reader = new PrescriptionReader(this);
+        return reader.readFile(filename);
     }
 }
