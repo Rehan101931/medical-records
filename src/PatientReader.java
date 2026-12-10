@@ -6,7 +6,7 @@ public class PatientReader extends CSVReader {
     protected boolean processLine(String line) {
         Patient pat = Patient.makePatient(line);
         if (pat != null) {
-            return list.add_unsorted(pat);
+            return list.add(pat);
         }
         return true;
     }
