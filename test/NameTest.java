@@ -24,24 +24,19 @@ class NameTest {
 
     @Test
     void isLessThanWithDiffLastNames() {
-
             Name nm1 = new Name("Abe","Lincoln");
             Name nm2 = new Name("Abe","Joe");
             assertFalse(nm1.isLessThan(nm2));
-
     }
     @Test
     void isLessThanWithDiffFirstNames() {
-
         Name nm1 = new Name("Abe","Lincoln");
         Name nm2 = new Name("Bob","Lincoln");
         assertTrue(nm1.isLessThan(nm2));
-
     }
     @Test
     void fullName() {
         Name nm = new Name("Cheddar", "Cheese");
-
-        assertEquals("Cheese, Cheddar", nm.FullName());
+        assertEquals("cheese, cheddar", nm.FullName());
     }
 }

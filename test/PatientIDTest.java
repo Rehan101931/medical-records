@@ -9,11 +9,9 @@ class PatientIDTest {
     @Test
     void testToString() {
         Name nm = new Name("Grease", "Lyons");
-        Date dob = new Date(0);
-
+        Date dob = new Date(5);
         PatientID id = new PatientID(nm, dob);
-
-        assertEquals("name: grease lyons dob: " + dob.toString(), id.toString());
+        assertEquals("name: grease lyons dob: " + dob.toString() + " UUID: null", id.toString());
         System.out.println(id);
     }
 

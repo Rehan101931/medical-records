@@ -3,17 +3,21 @@ import java.util.Date;
 
 public class Patient {
     private PatientID identity = null;
+    private PrescriptionList prescriptions;
     public Patient( PatientID id ) {
         identity=id;
+        prescriptions = new PrescriptionList();
     }
+
     public PatientID getIdentity() {
         return identity;
     }
     public String toString() {
         return "identity: " + identity.toString();
     }
-
-
+    public PrescriptionList getPrescriptionList() {
+        return prescriptions;
+    }
     public String toCSV() {
         Date dob = identity.getDateOfBirth();
         int month = dob.getMonth() + 1;

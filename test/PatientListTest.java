@@ -223,4 +223,97 @@ class PatientListTest {
         }
         assertEquals(22, count);
     }
+    @Test
+    void testImportPrescriptions() {
+        PatientList list = new PatientList();
+        assertTrue(list.importFromFile("patients.csv"));
+        assertTrue(list.importPrescriptions("prescriptions.csv"));
+        PatientID id = new PatientID(new Name("Maria", "Smith"), new Date(1953 - 1900, 5, 16));
+        Patient pat = list.find(id);
+        assertNotNull(pat);
+        PrescriptionList prescriptions = pat.getPrescriptionList();
+        prescriptions.inIt();
+        assertEquals("heptapone", prescriptions.next().getMedicineName());
+        assertEquals("phytochlor", prescriptions.next().getMedicineName());
+        assertEquals("heptastat", prescriptions.next().getMedicineName());
+        assertNull(prescriptions.next());
+    }
+    @Test
+    void testPrescriptionOrder() {
+        PatientList list = new PatientList();
+        assertTrue(list.importFromFile("patients.csv"));
+        assertTrue(list.importPrescriptions("prescriptions.csv"));
+        PatientID id = new PatientID(new Name("Marcel", "Garten"), new Date(1985 - 1900, 2, 15));
+        Patient pat = list.find(id);
+        assertNotNull(pat);
+        PrescriptionList prescriptions = pat.getPrescriptionList();
+        prescriptions.inIt();
+        assertEquals("heptadrine", prescriptions.next().getMedicineName());
+        assertEquals("alphadril", prescriptions.next().getMedicineName());
+        assertEquals("sucrodril", prescriptions.next().getMedicineName());
+        assertEquals("floxastat", prescriptions.next().getMedicineName());
+        assertEquals("sucrozine", prescriptions.next().getMedicineName());
+        assertNull(prescriptions.next());
+    }
+    @Test
+    void testSamePatientNamePrescriptions() {
+        PatientList list = new PatientList();
+        assertTrue(list.importFromFile("patients.csv"));
+        assertTrue(list.importPrescriptions("prescriptions.csv"));
+        Name name = new Name("Kathleen", "DeAndre");
+        PatientID id1 = new PatientID(name, new Date(1997 - 1900, 5, 14));
+        PatientID id2 = new PatientID(name, new Date(1977 - 1900, 2, 16));
+        Patient pat1 = list.find(id1);
+        Patient pat2 = list.find(id2);
+        assertNotNull(pat1);
+        assertNotNull(pat2);
+        pat1.getPrescriptionList().inIt();
+        pat2.getPrescriptionList().inIt();
+        assertEquals("hexadril", pat1.getPrescriptionList().next().getMedicineName());
+        assertEquals("benzozine", pat1.getPrescriptionList().next().getMedicineName());
+        assertEquals("chlorasome", pat1.getPrescriptionList().next().getMedicineName());
+        assertEquals("diadrosome", pat1.getPrescriptionList().next().getMedicineName());
+        assertNull(pat1.getPrescriptionList().next());
+        assertNull(pat2.getPrescriptionList().next());
+    }
+    @Test
+    void testTotalPrescriptions() {
+        PatientList list = new PatientList();
+        assertTrue(list.importFromFile("patients.csv"));
+        assertTrue(list.importPrescriptions("prescriptions.csv"));
+        PatientList.Iterator iter = list.new Iterator();
+        int count = 0;
+        while (iter.peek() != null) {
+            Patient pat = iter.NextIndex();
+            PrescriptionList prescriptions = pat.getPrescriptionList();
+            prescriptions.inIt();
+            while (prescriptions.next() != null) {
+                count++;
+            }
+        }
+        assertEquals(16, count);
+    }
+    @Test
+    void testMultiplePrescriptionFiles() {
+        PatientList list = new PatientList();
+        assertTrue(list.importFromFile("patients.csv"));
+        assertTrue(list.importPrescriptions("prescriptions.csv"));
+        assertTrue(list.importPrescriptions("prescriptions2.csv"));
+        PatientID id = new PatientID(new Name("Maria", "Smith"), new Date(1953 - 1900, 5, 16));
+        Patient pat = list.find(id);
+        assertNotNull(pat);
+        PrescriptionList prescriptions = pat.getPrescriptionList();
+        prescriptions.inIt();
+        assertEquals("testmed", prescriptions.next().getMedicineName());
+        assertEquals("heptapone", prescriptions.next().getMedicineName());
+        assertEquals("phytochlor", prescriptions.next().getMedicineName());
+        assertEquals("testmed2", prescriptions.next().getMedicineName());
+        assertEquals("heptastat", prescriptions.next().getMedicineName());
+        assertNull(prescriptions.next());
+    }
+    @Test
+    void testMissingPrescriptionFile() {
+        PatientList list = new PatientList();
+        assertFalse(list.importPrescriptions("nonexistent.csv"));
+    }
 }
