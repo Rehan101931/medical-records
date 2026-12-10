@@ -42,6 +42,6 @@ class NameTest {
     void fullName() {
         Name nm = new Name("Cheddar", "Cheese");
 
-        assertEquals("Cheese, Cheddar", nm.FullName("Cheddar", "Cheese"));
+        assertEquals("Cheese, Cheddar", nm.FullName());
     }
 }

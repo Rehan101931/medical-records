@@ -7,7 +7,7 @@ public class Name {
         return firstName + " " + lastName;
     }
 
-    public String FullName (String firstName, String lastName ) {
+    public String FullName () {
         return lastName + ", " + firstName;
     }
     public boolean match( Name other ) {
