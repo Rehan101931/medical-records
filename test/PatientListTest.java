@@ -118,10 +118,109 @@ class PatientListTest {
         PatientID notInList = new PatientID(n3, new Date(523));
         Patient p1 = new Patient(id1);
         Patient p2 = new Patient(id2);
-
         list.add(p1);
         list.add(p2);
-
         assertNull(list.find(notInList));
+    }
+    @Test
+    public void testImportFromFile() {
+        PatientList list = new PatientList();
+        assertTrue(list.importFromFile("patients.csv"));
+        PatientList.Iterator iter = list.new Iterator();
+        int count = 0;
+        while (iter.peek() != null) {
+            iter.NextIndex();
+            count++;
+        }
+        assertEquals(21, count);
+    }
+    @Test
+    public void testMergeSort() {
+        PatientList list = new PatientList();
+        assertTrue(list.importFromFile("patients.csv"));
+        PatientList.Iterator iter = list.new Iterator();
+        assertEquals("barbara lee",
+                iter.NextIndex().getIdentity().getName().toString());
+        assertEquals("barbara schmidt",
+                iter.NextIndex().getIdentity().getName().toString());
+        assertEquals("diego garten",
+                iter.NextIndex().getIdentity().getName().toString());
+    }
+    @Test
+    public void testSameName() {
+        PatientList list = new PatientList();
+        assertTrue(list.importFromFile("patients.csv"));
+        Name name = new Name("Kathleen", "DeAndre");
+        PatientID id1 = new PatientID(name, new Date(1977 - 1900, 2, 16));
+        PatientID id2 = new PatientID(name, new Date(1997 - 1900, 5, 14));
+        Patient pat1 = list.find(id1);
+        Patient pat2 = list.find(id2);
+        assertNotNull(pat1);
+        assertNotNull(pat2);
+        assertNotEquals(pat1.getIdentity().getUUID(),
+                pat2.getIdentity().getUUID());
+    }
+    @Test
+    public void testFindImportedPatient() {
+        PatientList list = new PatientList();
+        assertTrue(list.importFromFile("patients.csv"));
+        Name name = new Name("Maria", "Smith");
+        Date dob = new Date(1953 - 1900, 5, 16);
+        PatientID id = new PatientID(name, dob);
+        Patient pat = list.find(id);
+        assertNotNull(pat);
+        assertEquals("35436495-e349-4830-bbeb-f321c4c9bfb5",
+                pat.getIdentity().getUUID());
+    }
+    @Test
+    public void testSaveAndImport() {
+        PatientList list = new PatientList();
+        assertTrue(list.importFromFile("patients.csv"));
+        assertTrue(list.saveToFile("savedPatients.csv"));
+        PatientList imported = new PatientList();
+        assertTrue(imported.importFromFile("savedPatients.csv"));
+        PatientList.Iterator iter1 = list.new Iterator();
+        PatientList.Iterator iter2 = imported.new Iterator();
+        int count = 0;
+        while (iter1.peek() != null) {
+            assertNotNull(iter2.peek());
+
+            assertEquals(iter1.NextIndex().toCSV(),
+                    iter2.NextIndex().toCSV());
+            count++;
+        }
+        assertNull(iter2.peek());
+        assertEquals(21, count);
+    }
+    @Test
+    public void testEmptyList() {
+        PatientList list = new PatientList();
+        assertTrue(list.saveToFile("emptyPatients.csv"));
+        PatientList imported = new PatientList();
+        assertTrue(imported.importFromFile("emptyPatients.csv"));
+        PatientList.Iterator iter = imported.new Iterator();
+        assertNull(iter.NextIndex());
+    }
+    @Test
+    public void testMissingFile() {
+        PatientList list = new PatientList();
+
+        assertFalse(list.importFromFile("nonexistent.csv"));
+    }
+    @Test
+    public void testImportExistingList() {
+        PatientList list = new PatientList();
+        Patient pat = Patient.makePatient("Greatsword John 1930-05-13 12345678-abcd-1234-abcd-123456789abc");
+        assertNotNull(pat);
+        assertTrue(list.add(pat));
+        assertTrue(list.importFromFile("patients.csv"));
+        assertNotNull(list.find(pat.getIdentity()));
+        PatientList.Iterator iter = list.new Iterator();
+        int count = 0;
+        while (iter.peek() != null) {
+            iter.NextIndex();
+            count++;
+        }
+        assertEquals(22, count);
     }
 }

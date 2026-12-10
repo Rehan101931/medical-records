@@ -1,3 +1,8 @@
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.Scanner;
+
 public class PatientList {
 
 
@@ -19,23 +24,59 @@ public class PatientList {
         PatientList.Iterator iter1 = list1.new Iterator();
         PatientList.Iterator iter2 = list2.new Iterator();
         PatientList merged = new PatientList();
-
+        if (list1.nextAvailableIndex + list2.nextAvailableIndex
+                > MAX_PATIENTS) {
+            return null;
+        }
         while (iter1.peek() != null && iter2.peek() != null) {
-            if (iter1.peek().getIdentity().isLessThan(iter2.peek().getIdentity())) {
-                merged.add(iter1.NextIndex());
+            if (iter1.peek().getIdentity().isLessThan(
+                    iter2.peek().getIdentity())) {
+                merged.add_unsorted(iter1.NextIndex());
             }
             else {
-                merged.add(iter2.NextIndex());
+                merged.add_unsorted(iter2.NextIndex());
             }
         }
         while (iter1.peek() != null) {
-            merged.add(iter1.NextIndex());
+            merged.add_unsorted(iter1.NextIndex());
         }
         while (iter2.peek() != null) {
-            merged.add(iter2.NextIndex());
+            merged.add_unsorted(iter2.NextIndex());
+        }
+        return merged;
+    }
+    private boolean add_unsorted(Patient pat) {
+        if (pat == null || nextAvailableIndex >= MAX_PATIENTS) {
+            return false;
         }
 
-        return merged;
+        PatientArray[nextAvailableIndex] = pat;
+        nextAvailableIndex++;
+
+        return true;
+    }
+    public PatientList mergeSort(PatientList list) {
+        if (list.nextAvailableIndex <= 1) {
+            return list;
+        }
+
+        PatientList left = new PatientList();
+        PatientList right = new PatientList();
+
+        int mid = list.nextAvailableIndex / 2;
+
+        for (int i = 0; i < mid; i++) {
+            left.add_unsorted(list.PatientArray[i]);
+        }
+
+        for (int i = mid; i < list.nextAvailableIndex; i++) {
+            right.add_unsorted(list.PatientArray[i]);
+        }
+
+        left = mergeSort(left);
+        right = mergeSort(right);
+
+        return merge(left, right);
     }
     private boolean add_ordered(Patient pat ) {
         if (nextAvailableIndex >= MAX_PATIENTS) {
@@ -91,5 +132,62 @@ public class PatientList {
                 return null;
             }
         }
+    }
+    public boolean saveToFile(String filename) {
+        File file = new File(filename);
+
+        try (FileWriter writer = new FileWriter(file)) {
+            Iterator iter = new Iterator();
+
+            while (iter.peek() != null) {
+                Patient pat = iter.NextIndex();
+                writer.write(pat.toCSV() + "\n");
+            }
+
+            return true;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    public boolean importFromFile(String filename) {
+        boolean result = true;
+
+        File file = new File(filename);
+        Scanner scanner = null;
+
+        try {
+            scanner = new Scanner(file);
+
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine();
+
+                Patient pat = Patient.makePatient(line);
+
+                if (pat != null) {
+                    if (!add_unsorted(pat)) {
+                        result = false;
+                        break;
+                    }
+                }
+            }
+
+            if (scanner.ioException() != null) {
+                result = false;
+            }
+
+            scanner.close();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            result = false;
+        }
+
+        PatientList sorted = mergeSort(this);
+
+        PatientArray = sorted.PatientArray;
+        nextAvailableIndex = sorted.nextAvailableIndex;
+
+        return result;
     }
 }

@@ -64,4 +64,24 @@ class PatientIDTest {
 
         assertFalse(id1.isLessThan(id2));
     }
+    @Test
+    public void testUUID() {
+        Name name = new Name("John", "Snow");
+        Date dob = new Date(1943 - 1900, 3, 10);
+        String uuid = "92817362-h283-7291-adus-a7329h92839s";
+
+        PatientID id = new PatientID(name, dob, uuid);
+
+        assertEquals(uuid, id.getUUID());
+    }
+    @Test
+    public void testMatchWithUUID() {
+        Name name = new Name("Jake", "Statefarm");
+        Date dob = new Date(1923 - 1900, 1, 13);
+
+        PatientID id1 = new PatientID(name, dob, "382");
+        PatientID id2 = new PatientID(name, dob, "928");
+
+        assertTrue(id1.match(id2));
+    }
 }
