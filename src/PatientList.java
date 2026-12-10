@@ -1,6 +1,7 @@
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Date;
 import java.util.Scanner;
 
 public class PatientList {
@@ -188,6 +189,109 @@ public class PatientList {
         PatientArray = sorted.PatientArray;
         nextAvailableIndex = sorted.nextAvailableIndex;
 
+        return result;
+    }
+    private static Date makeDate(String dob) {
+        if (!validDate(dob)) {
+            return null;
+        }
+
+        String[] dates = dob.split("-");
+
+        Scanner scanner = new Scanner(dates[0] + " " +
+                dates[1] + " " + dates[2]);
+
+        int month;
+        int day;
+        int year;
+
+        if (dates[0].length() == 4) {
+            year = scanner.nextInt();
+            month = scanner.nextInt();
+            day = scanner.nextInt();
+        } else {
+            month = scanner.nextInt();
+            day = scanner.nextInt();
+            year = scanner.nextInt();
+        }
+
+        scanner.close();
+
+        if (month < 1 || month > 12 ||
+                day < 1 || day > 31 || year < 1) {
+            return null;
+        }
+
+        Date date = new Date(year - 1900, month - 1, day);
+
+        if (date.getMonth() != month - 1 ||
+                date.getDate() != day ||
+                date.getYear() != year - 1900) {
+            return null;
+        }
+
+        return date;
+    }
+    private static boolean validDate(String dob) {
+        if (dob.length() != 10) {
+            return false;
+        }
+        if (!((dob.charAt(2) == '-' && dob.charAt(5) == '-') ||
+                (dob.charAt(4) == '-' && dob.charAt(7) == '-'))) {
+            return false;
+        }
+        int hyphens = 0;
+        for (int i = 0; i < dob.length(); i++) {
+            if (dob.charAt(i) == '-') {
+                hyphens++;
+            } else if (dob.charAt(i) < '0' ||
+                    dob.charAt(i) > '9') {
+                return false;
+            }
+        }
+        return hyphens == 2;
+    }
+    public boolean importPrescriptions(String filename) {
+        boolean result = true;
+        File file = new File(filename);
+        Scanner scanner = null;
+        try {
+            scanner = new Scanner(file);
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine();
+                String[] tokens = line.split(",");
+                if (tokens.length != 6) {
+                    continue;
+                }
+                String[] names = tokens[0].trim().split(" ");
+                if (names.length != 2) {
+                    continue;
+                }
+                String last = names[0];
+                String first = names[1];
+                Date dob = makeDate(tokens[1].trim());
+                if (dob == null) {
+                    continue;
+                }
+                Name name = new Name(first, last);
+                PatientID id = new PatientID(name, dob);
+                Patient pat = find(id);
+                if (pat != null) {
+                    Prescription pr = Prescription.makePrescription(line);
+
+                    if (pr != null) {
+                        pat.getPrescriptionList().add(pr);
+                    }
+                }
+            }
+            if (scanner.ioException() != null) {
+                result = false;
+            }
+            scanner.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+            result = false;
+        }
         return result;
     }
 }
