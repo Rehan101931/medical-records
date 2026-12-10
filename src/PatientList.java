@@ -25,11 +25,13 @@ public class PatientList {
         PatientList.Iterator iter1 = list1.new Iterator();
         PatientList.Iterator iter2 = list2.new Iterator();
         PatientList merged = new PatientList();
-        if (list1.nextAvailableIndex + list2.nextAvailableIndex > MAX_PATIENTS) {
+        if (list1.nextAvailableIndex + list2.nextAvailableIndex
+                > MAX_PATIENTS) {
             return null;
         }
         while (iter1.peek() != null && iter2.peek() != null) {
-            if (iter1.peek().getIdentity().isLessThan(iter2.peek().getIdentity())) {
+            if (iter1.peek().getIdentity().isLessThan(
+                    iter2.peek().getIdentity())) {
                 merged.add_unsorted(iter1.NextIndex());
             }
             else {
@@ -44,7 +46,7 @@ public class PatientList {
         }
         return merged;
     }
-     boolean add_unsorted(Patient pat) {
+    private boolean add_unsorted(Patient pat) {
         if (pat == null || nextAvailableIndex >= MAX_PATIENTS) {
             return false;
         }
@@ -150,11 +152,43 @@ public class PatientList {
         }
     }
     public boolean importFromFile(String filename) {
-        PatientReader reader = new PatientReader(this);
-        boolean result = reader.readFile(filename);
+        boolean result = true;
+
+        File file = new File(filename);
+        Scanner scanner = null;
+
+        try {
+            scanner = new Scanner(file);
+
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine();
+
+                Patient pat = Patient.makePatient(line);
+
+                if (pat != null) {
+                    if (!add_unsorted(pat)) {
+                        result = false;
+                        break;
+                    }
+                }
+            }
+
+            if (scanner.ioException() != null) {
+                result = false;
+            }
+
+            scanner.close();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            result = false;
+        }
+
         PatientList sorted = mergeSort(this);
+
         PatientArray = sorted.PatientArray;
         nextAvailableIndex = sorted.nextAvailableIndex;
+
         return result;
     }
     private static Date makeDate(String dob) {
